@@ -14,8 +14,13 @@ LCD_PATH = ROOT / '02_diy_display' / 'lcd' / 'lcd_st7565.py'
 class _FakeFrameBuffer:
   def __init__(self, *args):
     self.args = args
+    self.buf = args[0]
+    self.width = args[1]
 
-  def fill(self, *args):
+  def fill(self, color):
+    value = 0xff if color else 0
+    for index in range(len(self.buf)):
+      self.buf[index] = value
     return None
 
   def fill_rect(self, *args):
@@ -24,7 +29,13 @@ class _FakeFrameBuffer:
   def rect(self, *args):
     return None
 
-  def pixel(self, *args):
+  def pixel(self, x, y, color):
+    index = (y // 8) * self.width + x
+    mask = 1 << (y % 8)
+    if color:
+      self.buf[index] |= mask
+    else:
+      self.buf[index] &= ~mask
     return None
 
   def blit(self, *args):
@@ -178,9 +189,26 @@ class DisplayRenderOptimizationTests(unittest.TestCase):
     self.assertFalse(display.show())
     self.assertEqual(len(spi.writes), writes_after_first_flush)
 
-    display.fill(0)
+    display.fill(1)
     self.assertTrue(display.show())
     self.assertGreater(len(spi.writes), writes_after_first_flush)
+    writes_after_change = len(spi.writes)
+    display.fill(1)
+    self.assertFalse(display.show())
+    self.assertEqual(len(spi.writes), writes_after_change)
+
+  def test_lcd_flushes_only_the_changed_page(self):
+    module = _load_lcd()
+    spi = _FakeSpi()
+    display = module.ST7565(
+      spi, _FakePin(), _FakePin(), _FakePin(), width=8, height=16)
+    display.show()
+    writes_before_change = len(spi.writes)
+
+    display.pixel(0, 9, 1)
+    self.assertTrue(display.show())
+
+    self.assertEqual(len(spi.writes) - writes_before_change, 4)
 
 
 if __name__ == '__main__':

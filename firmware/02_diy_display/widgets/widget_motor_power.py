@@ -7,6 +7,7 @@
 # - Supports X/Y offsets for nudging.
 
 import math
+from array import array
 
 BLACK = 1
 WHITE = 0
@@ -44,6 +45,23 @@ def _progress_break_percent():
   L_arc = _arc_midline_length()
   L_bar = motor_power_width
   return 100.0 * L_arc / (L_arc + L_bar)
+
+PROGRESS_BREAK_PERCENT = _progress_break_percent()
+
+def _arc_outline_points(radius):
+  cx = ARC_CX + ARC_X_OFFSET
+  cy = ARC_CY + ARC_Y_OFFSET
+  points = array('b')
+  for angle in range(int(ARC_LEFT_DEG), int(ARC_UP_DEG) + 1):
+    radians = math.radians(angle)
+    points.append(int(cx + radius * math.cos(radians)))
+    points.append(int(cy + radius * math.sin(radians)))
+  return points
+
+ARC_OUTLINES = (
+  _arc_outline_points(ARC_R_IN),
+  _arc_outline_points(ARC_R_OUT),
+)
 
 class MotorPowerWidget:
   def __init__(self, fb, display_width, display_height):
@@ -137,20 +155,17 @@ class MotorPowerWidget:
     cx = ARC_CX + ARC_X_OFFSET
     cy = ARC_CY + ARC_Y_OFFSET
 
-    def poly_arc(r):
-      prev = None
-      # degree-by-degree polyline for crisp outline
-      for a in range(int(ARC_LEFT_DEG), int(ARC_UP_DEG) + 1):
-        rad = math.radians(a)
-        x = int(cx + r * math.cos(rad))
-        y = int(cy + r * math.sin(rad))  # Y-down
-        if prev:
-          self._line(prev[0], prev[1], x, y, BLACK)
-        prev = (x, y)
-
-    # Inner and outer arcs
-    poly_arc(ARC_R_IN)
-    poly_arc(ARC_R_OUT)
+    # The two polylines are calculated once at import, not on every power
+    # change. Signed bytes cover the clipped top edge at y = -1.
+    for points in ARC_OUTLINES:
+      prev_x = points[0]
+      prev_y = points[1]
+      for index in range(2, len(points), 2):
+        x = points[index]
+        y = points[index + 1]
+        self._line(prev_x, prev_y, x, y, BLACK)
+        prev_x = x
+        prev_y = y
 
     # Close the sector base with a horizontal line (y = cy)
     x_outer = int(cx - ARC_R_OUT)
@@ -302,7 +317,7 @@ class MotorPowerWidget:
       self._prev_negative = negative
 
     # ----- proportional mapping between arc and bar -----
-    P_BREAK = _progress_break_percent()  # typically ~62% with current geometry
+    P_BREAK = PROGRESS_BREAK_PERCENT  # typically ~62% with current geometry
 
     # --- ARC segment (0 .. P_BREAK %) ---
     if p <= P_BREAK:

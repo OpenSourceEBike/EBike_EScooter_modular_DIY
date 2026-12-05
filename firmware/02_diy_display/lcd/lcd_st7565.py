@@ -45,6 +45,12 @@ class ST7565(framebuf.FrameBuffer):
       memoryview(self.buf)[page * self.width:(page + 1) * self.width]
       for page in range(self.pages)
     )
+    self._sent_buf = bytearray(len(self.buf))
+    self._sent_page_views = tuple(
+      memoryview(self._sent_buf)[page * self.width:(page + 1) * self.width]
+      for page in range(self.pages)
+    )
+    self._sent_valid = False
 
     # State (mirrors CP defaults)
     self._contrast = max(0, min(int(initial_contrast), 63))
@@ -101,6 +107,21 @@ class ST7565(framebuf.FrameBuffer):
 
   def blit(self, *args):
     result = super().blit(*args)
+    self._dirty = True
+    return result
+
+  def line(self, *args):
+    result = super().line(*args)
+    self._dirty = True
+    return result
+
+  def hline(self, *args):
+    result = super().hline(*args)
+    self._dirty = True
+    return result
+
+  def vline(self, *args):
+    result = super().vline(*args)
     self._dirty = True
     return result
 
@@ -213,13 +234,21 @@ class ST7565(framebuf.FrameBuffer):
     off = self._colstart & 0x7F
     hi = 0x10 | ((off >> 4) & 0x0F)
     lo = 0x00 | (off & 0x0F)
+    sent_any = False
     for page in range(self.pages):
+      page_data = self._page_views[page]
+      sent_page = self._sent_page_views[page]
+      if not force and self._sent_valid and page_data == sent_page:
+        continue
       self.cmd(0xB0 | page)  # page address
       self.cmd(hi)           # high column (with offset)
       self.cmd(lo)           # low column  (with offset)
-      self.data(self._page_views[page])
+      self.data(page_data)
+      sent_page[:] = page_data
+      sent_any = True
+    self._sent_valid = True
     self._dirty = False
-    return True
+    return sent_any
 
 
 # -------- Wrapper with PWM backlight (same public API you used) -------------
