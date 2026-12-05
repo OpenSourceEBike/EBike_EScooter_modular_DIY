@@ -128,6 +128,22 @@ class MainNavigationTests(unittest.TestCase):
       manager.get_current_id(), module.ScreenID.MAIN)
     self.assertFalse(state.shutdown_request)
 
+  def test_main_long_press_with_brakes_enters_charging_without_shutdown(self):
+    module = _load_screen_manager()
+    state = self.state()
+    manager = module.ScreenManager(object(), state)
+    manager.force(module.ScreenID.MAIN)
+    state.motor_enable_state = True
+    state.brakes_are_active = True
+    state.buttons_state = 0x0200
+    state.power_long_click_pending = True
+
+    manager.update(state)
+
+    self.assertEqual(manager.get_current_id(), module.ScreenID.CHARGING)
+    self.assertFalse(state.motor_enable_state)
+    self.assertFalse(state.shutdown_request)
+
   def test_stale_zero_speed_does_not_power_off(self):
     module = _load_screen_manager()
     state = self.state()

@@ -263,10 +263,14 @@ class ScreenManager:
         self.force(ScreenID.MAIN)
         return
 
-      # A brake input is not proof of a stationary scooter. Do not remove
-      # system power until wheel telemetry confirms that it has stopped.
+      # A brake input is not proof of a stationary scooter. Require fresh
+      # zero-speed telemetry for both manual charging and power-off.
       if self.current_is(ScreenID.MAIN) and wheel_stopped:
         vars.motor_enable_state = False
-        vars.shutdown_request = True
-        self.force(ScreenID.POWEROFF)
+        if brakes_on:
+          self._charging_entry_is_auto = False
+          self.force(ScreenID.CHARGING)
+        else:
+          vars.shutdown_request = True
+          self.force(ScreenID.POWEROFF)
         return
