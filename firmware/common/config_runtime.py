@@ -64,6 +64,8 @@ if _cfg_obj is not None:
 
 # Optional display / lights / power settings used by the runtime boards.
 _OPTIONAL_DEFAULTS = {
+  "mac_address_lights": None,
+  "mac_address_power_switch": None,
   "tail_always_enabled": False,
   "brake_tail_blink_enable": False,
   "brake_tail_on_ms": 400,

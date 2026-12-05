@@ -61,6 +61,13 @@ manifest. This includes replacing an old root `config_*.py` when a different
 configuration is selected; an unsafe path or failed removal aborts the update
 without resetting the board.
 
+The scooter firmware supports independently optional lights and power-switch
+boards. Set `mac_address_lights = None` or `mac_address_power_switch = None` in
+the vehicle config, or omit either address for an absent board. Deploy the same
+config to all installed boards. Without a power-switch board, the display's
+power-off action disables the motor and enters standby. Cutting battery power
+requires an external switch or disconnect.
+
 ## Suggested reading order
 
 1. Read the board introductions above.

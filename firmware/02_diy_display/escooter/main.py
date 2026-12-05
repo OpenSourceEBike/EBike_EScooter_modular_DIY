@@ -42,10 +42,8 @@ from common.espnow_protocol import (
   BOARD_LIGHTS,
   BOARD_MOTOR,
   BOARD_POWER_SWITCH,
-  HEALTH_MOTOR_FRONT_BATTERY_VALID,
   HEALTH_MOTOR_FRONT_SPEED_VALID,
   HEALTH_MOTOR_LIGHTS_TX_OK,
-  HEALTH_MOTOR_REAR_BATTERY_VALID,
   HEALTH_MOTOR_REAR_SPEED_VALID,
   MSG_COMMAND,
   MSG_STATUS,
@@ -53,13 +51,14 @@ from common.espnow_protocol import (
   POWER_SWITCH_CMD,
   build_command,
   parse_frame,
+  parse_frame_into,
 )
 from screen_manager import ScreenManager, ScreenID
 from common.thisbutton import thisButton
 from common.espnow import (
   espnow_init,
   ESPNowComms,
-  espnow_recv_all,
+  ESPNOW_RX_MAX_PACKETS,
   espnow_jittered_period_ms,
   configure_wifi_radio,
 )
@@ -69,8 +68,6 @@ boot_log("Vars initialized")
 
 my_mac_address = cfg.mac_address_display
 mac_address_motor_board = cfg.mac_address_motor_board
-mac_address_lights = cfg.mac_address_lights
-mac_address_power_switch = cfg.mac_address_power_switch
 
 ESPNOW_DEBUG = bool(getattr(cfg, "espnow_debug", False))
 _sta, _esp = espnow_init(channel=1, local_mac=my_mac_address, debug=ESPNOW_DEBUG)
@@ -91,7 +88,14 @@ RTC_SYNC_RESULT_DISPLAY_MS = 5000
 # A BMS reconnect can include an 8 s scan plus its first BASIC response.
 # Start this timer only after the Wi-Fi/BLE radio handover has completed.
 CHARGING_RECONFIRM_TIMEOUT_MS = 20000
-_power_peer = bytes(mac_address_power_switch)
+_power_peer = None
+_power_switch_payloads = None
+if cfg.mac_address_power_switch is not None:
+  _power_peer = bytes(cfg.mac_address_power_switch)
+  _power_switch_payloads = (
+    build_command(BOARD_DISPLAY, BOARD_POWER_SWITCH, POWER_SWITCH_CMD, 0),
+    build_command(BOARD_DISPLAY, BOARD_POWER_SWITCH, POWER_SWITCH_CMD, 1),
+  )
 _power_peer_added = False
 _power_tx_had_failure = False
 _power_tx_had_success = False
@@ -157,14 +161,6 @@ def encode_lights_command():
     _display_lights_state(),
   )
 
-def decode_power_switch_status(msg):
-  parts = parse_frame(msg)
-  if parts is None:
-    return None
-  if len(parts) == 9 and parts[0] == MSG_STATUS and parts[1] == BOARD_POWER_SWITCH and parts[2] == BOARD_DISPLAY:
-    return parts
-  return None
-
 def _ensure_power_peer():
   global _power_peer_added
   if _power_peer_added:
@@ -224,15 +220,17 @@ motor_board = ESPNowComms(
   debug=ESPNOW_DEBUG,
 )
 
-lights_board = ESPNowComms(
-  _esp,
-  bytes(mac_address_lights),
-  encoder=encode_lights_command,
-  debug=ESPNOW_DEBUG,
-)
-if ESPNOW_DEBUG:
-  print("ESP-NOW lights peer MAC:", bytes(mac_address_lights))
-  print("ESP-NOW lights peer ready:", lights_board.peer_ready)
+def _create_lights_peer():
+  if cfg.mac_address_lights is None:
+    return None
+  mac = bytes(cfg.mac_address_lights)
+  peer = ESPNowComms(_esp, mac, encoder=encode_lights_command, debug=ESPNOW_DEBUG)
+  if ESPNOW_DEBUG:
+    print("ESP-NOW lights peer MAC:", mac)
+    print("ESP-NOW lights peer ready:", peer.peer_ready)
+  return peer
+
+lights_board = _create_lights_peer()
 
 # The display owns BMS communication and charging-state detection. BLE scanning
 # starts after ESP-NOW startup and is paused during Wi-Fi/NTP synchronization.
@@ -338,7 +336,7 @@ def _rebuild_espnow_stack():
   global _power_peer_added, _power_tx_had_failure, _power_tx_had_success
   global _last_power_switch_sent, _last_power_switch_tx_attempt_ms, _last_power_switch_tx_ok_ms
   global _next_power_switch_tx_ms
-  global _last_power_config_sent
+  global _last_power_config_sent, _last_power_config_feedback
   global _pending_power_config_snapshot, _pending_power_config_attempt_ms
 
   now = time.ticks_ms()
@@ -349,8 +347,6 @@ def _rebuild_espnow_stack():
   vars.front_speed_telemetry_valid = False
   vars.wheel_speed_telemetry_valid = False
   vars.wheel_speed_fallback_active = False
-  vars.rear_battery_telemetry_valid = False
-  vars.front_battery_telemetry_valid = False
   vars.lights_board_comm_ok = False
   vars.power_switch_board_comm_ok = False
   vars.motor_board_tx_last_ok_ms = time.ticks_add(now, -MOTOR_BOARD_TX_COMM_TIMEOUT_MS)
@@ -373,14 +369,9 @@ def _rebuild_espnow_stack():
     debug=ESPNOW_DEBUG,
   )
 
-  lights_board = ESPNowComms(
-    _esp,
-    bytes(mac_address_lights),
-    encoder=encode_lights_command,
-    debug=ESPNOW_DEBUG,
-  )
+  lights_board = _create_lights_peer()
 
-  if not motor_board.peer_ready or not lights_board.peer_ready:
+  if not motor_board.peer_ready or (lights_board is not None and not lights_board.peer_ready):
     raise RuntimeError("ESP-NOW peer setup incomplete")
 
   _power_peer_added = False
@@ -395,20 +386,19 @@ def _rebuild_espnow_stack():
   _pending_power_config_snapshot = None
   _pending_power_config_attempt_ms = 0
 
-  if not _ensure_power_peer():
+  if _power_peer is not None and not _ensure_power_peer():
     raise RuntimeError("ESP-NOW power peer setup incomplete")
 
 screen_manager = ScreenManager(fb, vars)
 screen_manager.render(vars)
 boot_log("Initial screen rendered")
 
-BUTTON_PINS = [
-  cfg.power_button_pin,
-  cfg.lights_button_pin
-  ]
+button_POWER, button_LIGHTS = range(2)
+BUTTON_PINS = [cfg.power_button_pin]
+if lights_board is not None:
+  BUTTON_PINS.append(cfg.lights_button_pin)
 
 nr_buttons = len(BUTTON_PINS)
-button_POWER, button_LIGHTS = range(nr_buttons)
 BACKLIGHT_ON_BRIGHTNESS = 0.5
 backlight_is_on = True
 _rtc_datetime_class = None
@@ -509,6 +499,10 @@ def refresh_lights_state(vars):
 
 def update_auto_lights_state(vars):
   vars.auto_lights_state = False
+
+  if lights_board is None:
+    vars.lights_state = False
+    return
 
   if not cfg.enable_rtc_time or not getattr(cfg, 'auto_lights_schedule_enabled', False):
     refresh_lights_state(vars)
@@ -672,15 +666,12 @@ async def power_off_forever(backlight_timeout_ms):
 
     try:
       motor_board.send_data()
-      lights_board.send_data()
-      power_ok = _send_power_packet(" ".join((
-        str(int(MSG_COMMAND)),
-        str(int(BOARD_DISPLAY)),
-        str(int(BOARD_POWER_SWITCH)),
-        str(int(POWER_SWITCH_CMD)),
-        str(int(vars.turn_off_relay)),
-      )).encode("ascii"))
-      vars.power_switch_board_comm_ok = bool(power_ok)
+      if lights_board is not None:
+        lights_board.send_data()
+      if _power_peer is not None:
+        power_ok = _send_power_packet(
+          _power_switch_payloads[int(vars.turn_off_relay)])
+        vars.power_switch_board_comm_ok = bool(power_ok)
     except Exception as ex:
       print("send_off_once err:", ex)
       vars.power_switch_board_comm_ok = False
@@ -692,8 +683,8 @@ async def power_off_forever(backlight_timeout_ms):
 async def ui_task(fb, lcd, vars):
   global screen_manager
   
-  # Main screen takes about 80ms to update
-  period_ms = 100
+  # Aim for 50 ms UI updates; a slow render may take longer on hardware.
+  period_ms = 50
   next_wake = time.ticks_ms()
   
   while True:
@@ -706,6 +697,8 @@ async def ui_task(fb, lcd, vars):
     if remaining > 0:
       await asyncio.sleep_ms(remaining)
     else:
+      # Skip missed ticks instead of building up an ever-growing backlog.
+      next_wake = time.ticks_ms()
       await asyncio.sleep_ms(0)
 
 async def rtc_sync_task(vars, delay_ms=2000):
@@ -1063,6 +1056,9 @@ async def motor_comms_task(vars):
   next_motor_status_receive_ms = next_wake
   last_lights_command = None
   lights_retry_ms = LIGHTS_RETRY_MS
+  received_packet = [None, bytearray(250)]
+  parsed_status = [0] * 14
+  latest_motor_status = [0] * 14
   while True:
     now = time.ticks_ms()
 
@@ -1077,88 +1073,95 @@ async def motor_comms_task(vars):
       )
     else:
       motor_ok = False
-    current_lights_command = _display_lights_state()
-    if (
-      current_lights_command != last_lights_command or
-      time.ticks_diff(now, next_lights_command_ms) >= 0
-    ):
-      lights_ok = lights_board.send_data()
-      last_lights_command = current_lights_command
-      if lights_ok:
-        lights_retry_ms = LIGHTS_RETRY_MS
-      else:
-        lights_retry_ms = min(LIGHTS_RETRY_MAX_MS, lights_retry_ms * 2)
-      next_lights_command_ms = time.ticks_add(
-        now,
-        espnow_jittered_period_ms(
-          LIGHTS_HEARTBEAT_MS if lights_ok else lights_retry_ms
-        ),
-      )
-    else:
-      lights_ok = None
-    current_power_switch = bool(vars.turn_off_relay)
-    power_switch_ok = time.ticks_diff(now, _last_power_switch_tx_ok_ms) < POWER_SWITCH_BOARD_COMM_TIMEOUT_MS
-    if (
-      current_power_switch != _last_power_switch_sent or
-      time.ticks_diff(now, _next_power_switch_tx_ms) >= 0
-    ):
-      power_switch_ok = _send_power_packet(" ".join((
-        str(int(MSG_COMMAND)),
-        str(int(BOARD_DISPLAY)),
-        str(int(BOARD_POWER_SWITCH)),
-        str(int(POWER_SWITCH_CMD)),
-        str(int(vars.turn_off_relay)),
-      )).encode("ascii"))
-      _last_power_switch_tx_attempt_ms = now
-      _next_power_switch_tx_ms = time.ticks_add(
-        now, espnow_jittered_period_ms(POWER_SWITCH_HEARTBEAT_MS)
-      )
-      if power_switch_ok:
-        _last_power_switch_tx_ok_ms = now
-      _last_power_switch_sent = current_power_switch
-    current_power_config = _power_config_snapshot()
-    _send_power_config_if_needed(now, current_power_config)
+    if lights_board is not None:
+      current_lights_command = _display_lights_state()
+      if (
+        current_lights_command != last_lights_command or
+        time.ticks_diff(now, next_lights_command_ms) >= 0
+      ):
+        lights_ok = lights_board.send_data()
+        last_lights_command = current_lights_command
+        if lights_ok:
+          vars.lights_board_tx_last_ok_ms = now
+          lights_retry_ms = LIGHTS_RETRY_MS
+        else:
+          lights_retry_ms = min(LIGHTS_RETRY_MAX_MS, lights_retry_ms * 2)
+        next_lights_command_ms = time.ticks_add(
+          now,
+          espnow_jittered_period_ms(
+            LIGHTS_HEARTBEAT_MS if lights_ok else lights_retry_ms
+          ),
+        )
+      vars.lights_board_comm_ok = time.ticks_diff(
+        now, vars.lights_board_tx_last_ok_ms
+      ) < LIGHTS_BOARD_TX_COMM_TIMEOUT_MS
+
+    if _power_peer is not None:
+      current_power_switch = bool(vars.turn_off_relay)
+      power_switch_ok = time.ticks_diff(now, _last_power_switch_tx_ok_ms) < POWER_SWITCH_BOARD_COMM_TIMEOUT_MS
+      if (
+        current_power_switch != _last_power_switch_sent or
+        time.ticks_diff(now, _next_power_switch_tx_ms) >= 0
+      ):
+        power_switch_ok = _send_power_packet(
+          _power_switch_payloads[int(vars.turn_off_relay)])
+        _last_power_switch_tx_attempt_ms = now
+        _next_power_switch_tx_ms = time.ticks_add(
+          now, espnow_jittered_period_ms(POWER_SWITCH_HEARTBEAT_MS)
+        )
+        if power_switch_ok:
+          _last_power_switch_tx_ok_ms = now
+        _last_power_switch_sent = current_power_switch
+      current_power_config = _power_config_snapshot()
+      _send_power_config_if_needed(now, current_power_config)
+      vars.power_switch_board_comm_ok = bool(power_switch_ok)
 
     if motor_ok:
       vars.motor_board_tx_last_ok_ms = now
     vars.motor_board_tx_ok = time.ticks_diff(now, vars.motor_board_tx_last_ok_ms) < MOTOR_BOARD_TX_COMM_TIMEOUT_MS
-    if lights_ok:
-      vars.lights_board_tx_last_ok_ms = now
-    vars.lights_board_comm_ok = time.ticks_diff(
-      now, vars.lights_board_tx_last_ok_ms
-    ) < LIGHTS_BOARD_TX_COMM_TIMEOUT_MS
-    vars.power_switch_board_comm_ok = bool(power_switch_ok)
 
     if time.ticks_diff(now, next_motor_status_receive_ms) >= 0:
-      next_motor_status_receive_ms = time.ticks_add(now, 250)
-      latest_motor_status = None
-      for host, packet in espnow_recv_all(_esp, debug=ESPNOW_DEBUG):
-        if packet is None:
-          continue
+      next_motor_status_receive_ms = time.ticks_add(now, 50)
+      has_latest_motor_status = False
+      try:
+        for _ in range(ESPNOW_RX_MAX_PACKETS):
+          packet_length = _esp.recvinto(received_packet, 0)
+          if not packet_length:
+            break
+          field_count = parse_frame_into(
+            received_packet[1], packet_length, parsed_status)
+          if field_count >= 14 and parsed_status[0] == MSG_STATUS and \
+              parsed_status[1] == BOARD_MOTOR and \
+              parsed_status[2] == BOARD_DISPLAY:
+            for index in range(14):
+              latest_motor_status[index] = parsed_status[index]
+            has_latest_motor_status = True
+            continue
 
-        parts = parse_frame(packet)
-        if parts is None:
-          continue
+          if _power_peer is not None and field_count == 9 and parsed_status[0] == MSG_STATUS and \
+              parsed_status[1] == BOARD_POWER_SWITCH and \
+              parsed_status[2] == BOARD_DISPLAY:
+            vars.power_switch_board_comm_ok = True
+            received_config = (
+              parsed_status[4], parsed_status[5], parsed_status[6],
+              parsed_status[7], parsed_status[8]
+            )
+            if received_config != _last_power_config_feedback:
+              expected_config = _last_power_config_sent
+              if expected_config is None:
+                print("Power board config feedback:", received_config, "expected: none")
+              elif received_config == expected_config:
+                print("Power board config applied:", received_config)
+              else:
+                print("Power board config mismatch; rx:", received_config, "tx:", expected_config)
+              _last_power_config_feedback = received_config
+      except OSError:
+        pass
+      except Exception as ex:
+        if ESPNOW_DEBUG:
+          print("ESP-NOW recv error:", ex)
 
-        if len(parts) >= 14 and parts[0] == MSG_STATUS and parts[1] == BOARD_MOTOR and parts[2] == BOARD_DISPLAY:
-          latest_motor_status = parts
-          continue
-
-        power_status = decode_power_switch_status(packet)
-        if power_status is not None:
-          vars.power_switch_board_comm_ok = True
-          received_config = tuple(int(value) for value in power_status[4:9])
-          if received_config != _last_power_config_feedback:
-            expected_config = _last_power_config_sent
-            if expected_config is None:
-              print("Power board config feedback:", received_config, "expected: none")
-            elif received_config == expected_config:
-              print("Power board config applied:", received_config)
-            else:
-              print("Power board config mismatch; rx:", received_config, "tx:", expected_config)
-            _last_power_config_feedback = received_config
-
-      if latest_motor_status is not None:
+      if has_latest_motor_status:
         parts = latest_motor_status
         vars.motor_board_rx_last_ok_ms = now
         health_bitmap = parts[3]
@@ -1173,10 +1176,6 @@ async def motor_comms_task(vars):
         vars.wheel_speed_fallback_active = bool(
           not vars.rear_speed_telemetry_valid and
           vars.front_speed_telemetry_valid)
-        vars.rear_battery_telemetry_valid = bool(
-          health_bitmap & HEALTH_MOTOR_REAR_BATTERY_VALID)
-        vars.front_battery_telemetry_valid = bool(
-          health_bitmap & HEALTH_MOTOR_FRONT_BATTERY_VALID)
 
         vars.battery_voltage_x10 = parts[4]
         vars.battery_current_x10 = parts[5]
@@ -1204,8 +1203,6 @@ async def motor_comms_task(vars):
       vars.front_speed_telemetry_valid = False
       vars.wheel_speed_telemetry_valid = False
       vars.wheel_speed_fallback_active = False
-      vars.rear_battery_telemetry_valid = False
-      vars.front_battery_telemetry_valid = False
     # Control loop time
     next_wake = time.ticks_add(next_wake, period_ms)
     remaining = time.ticks_diff(next_wake, time.ticks_ms())

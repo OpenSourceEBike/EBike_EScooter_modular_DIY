@@ -16,7 +16,7 @@ from common.motor_telemetry import (
   refresh_wheel_speed,
   select_wheel_speed,
 )
-from common.espnow import espnow_init, ESPNowComms, espnow_recv_all, espnow_jittered_period_ms
+from common.espnow import espnow_init, ESPNowComms, ESPNOW_RX_MAX_PACKETS, espnow_jittered_period_ms
 from common.espnow_protocol import (
   BOARD_DISPLAY,
   BOARD_LIGHTS,
@@ -24,13 +24,12 @@ from common.espnow_protocol import (
   MSG_COMMAND,
   MSG_STATUS,
   HEALTH_MOTOR_LIGHTS_TX_OK,
-  HEALTH_MOTOR_FRONT_BATTERY_VALID,
   HEALTH_MOTOR_FRONT_SPEED_VALID,
-  HEALTH_MOTOR_REAR_BATTERY_VALID,
   HEALTH_MOTOR_REAR_SPEED_VALID,
   build_command,
   build_status,
   parse_frame,
+  parse_frame_into,
 )
 from common.lights_bits import REAR_BRAKE_BIT
 from mode import Mode
@@ -87,7 +86,6 @@ if brake_sensor.value:
 # Object that holds various runtime variables
 vars = Vars()
 display_motors_enable_last_seen_ms = None
-last_display_enable_command = False
 
 # ESPNow wireless communications  
 ESPNOW_DEBUG = bool(getattr(cfg, "espnow_debug", False))
@@ -159,7 +157,7 @@ def _operational_battery_status(now, rear_data, front_data=None):
     front_fresh,
   )
 
-  return (voltage_x10, total_current_x10, rear_fresh, front_fresh)
+  return (voltage_x10, total_current_x10)
 
 def encode_display_status(vars, rear_motor_data, front_motor_data=None):
   brakes_are_active = 1 if vars.brakes_are_active else 0
@@ -170,8 +168,7 @@ def encode_display_status(vars, rear_motor_data, front_motor_data=None):
   throttle_left_fault = 1 if vars.throttle_left_fault else 0
 
   now = time.ticks_ms()
-  (battery_voltage_x10, battery_current_x10,
-   rear_battery_fresh, front_battery_fresh) = \
+  (battery_voltage_x10, battery_current_x10) = \
     _operational_battery_status(now, rear_motor_data, front_motor_data)
   motor_current_x10 = int(rear_motor_data.motor_current_x10)
   if front_motor_data is not None:
@@ -197,10 +194,6 @@ def encode_display_status(vars, rear_motor_data, front_motor_data=None):
     health_bitmap |= HEALTH_MOTOR_REAR_SPEED_VALID
   if front_speed_fresh:
     health_bitmap |= HEALTH_MOTOR_FRONT_SPEED_VALID
-  if rear_battery_fresh:
-    health_bitmap |= HEALTH_MOTOR_REAR_BATTERY_VALID
-  if front_battery_fresh:
-    health_bitmap |= HEALTH_MOTOR_FRONT_BATTERY_VALID
 
   display_wheel_speed = select_wheel_speed(
     rear_motor_data.wheel_speed,
@@ -240,11 +233,13 @@ display_status_comms = ESPNowComms(
   debug=ESPNOW_DEBUG,
 )
 
-lights_tx_comms = ESPNowComms(
-  esp,
-  bytes(cfg.mac_address_lights),
-  encoder=encode_lights_message,
-  debug=ESPNOW_DEBUG)
+lights_tx_comms = None
+if cfg.mac_address_lights is not None:
+  lights_tx_comms = ESPNowComms(
+    esp,
+    bytes(cfg.mac_address_lights),
+    encoder=encode_lights_message,
+    debug=ESPNOW_DEBUG)
 
 motor_cfgs = [cfg.rear_motor_cfg]
 if cfg.front_motor_cfg is not None:
@@ -284,7 +279,7 @@ else:
 
 throttle_1_disabled = False
 throttle_2_disabled = throttle_2 is None
-throttle_rearm_required = False
+throttle_rearm_required = True
 throttle_rearm_zero_since_ms = None
 
 mode = Mode(brake_sensor, (throttle_1, throttle_2), vars, save_to_nvs=cfg.save_mode_to_nvs)
@@ -325,7 +320,7 @@ async def task_motors_refresh_data():
     await asyncio.sleep_ms(remaining if remaining > 0 else 0)
 
 async def task_display_send_data():
-  period_ms = 100
+  period_ms = 50
   next_wake = time.ticks_ms()
   while True:
     if front_motor_data is None:
@@ -392,35 +387,54 @@ async def task_lights_send_data():
     await asyncio.sleep_ms(remaining if remaining > 0 else 0)
 
 async def task_espnow_receive_process_data():
-  global display_motors_enable_last_seen_ms, last_display_enable_command
+  global display_motors_enable_last_seen_ms
   global throttle_rearm_required, throttle_rearm_zero_since_ms
 
-  period_ms = 250
+  period_ms = 50
   next_wake = time.ticks_ms()
+  received_packet = [None, bytearray(250)]
+  parsed_command = [0] * 7
+  latest_command = [0] * 7
   while True:
-    latest_packet = None
-    for host, msg in espnow_recv_all(esp, debug=ESPNOW_DEBUG):
-      parts = parse_frame(msg)
-      if parts is None or len(parts) != 7:
-        continue
-      if parts[0] != MSG_COMMAND or parts[1] != BOARD_DISPLAY or parts[2] != BOARD_MOTOR:
-        continue
+    has_latest_command = False
+    received_disable_command = False
+    try:
+      for _ in range(ESPNOW_RX_MAX_PACKETS):
+        packet_length = esp.recvinto(received_packet, 0)
+        if not packet_length:
+          break
+        if parse_frame_into(
+            received_packet[1], packet_length, parsed_command) != 7:
+          continue
+        if (parsed_command[0] != MSG_COMMAND or
+            parsed_command[1] != BOARD_DISPLAY or
+            parsed_command[2] != BOARD_MOTOR):
+          continue
+        for index in range(7):
+          latest_command[index] = parsed_command[index]
+        has_latest_command = True
+        if not parsed_command[3]:
+          received_disable_command = True
+    except OSError:
+      pass
+    except Exception as ex:
+      if ESPNOW_DEBUG:
+        print("ESP-NOW recv error:", ex)
 
-      latest_packet = parts
-
-    if latest_packet is not None:
-      parts = latest_packet
+    if has_latest_command:
+      parts = latest_command
       vars.display_comm_ok = True
       new_enable_state = bool(parts[3])
-      if new_enable_state and not last_display_enable_command:
+      now = time.ticks_ms()
+      if new_enable_state and (
+        not vars.motors_enable_state or
+        received_disable_command or
+        time.ticks_diff(now, display_motors_enable_last_seen_ms) >= DISPLAY_MOTORS_ENABLE_TIMEOUT_MS
+      ):
         throttle_rearm_required = True
         throttle_rearm_zero_since_ms = None
-      elif not new_enable_state:
-        throttle_rearm_required = False
-        throttle_rearm_zero_since_ms = None
-      last_display_enable_command = new_enable_state
       vars.motors_enable_state = new_enable_state
-      display_motors_enable_last_seen_ms = time.ticks_ms()
+      display_motors_enable_last_seen_ms = now
       vars.buttons_state = parts[4]
       vars.turn_off_relay = bool(parts[6])
 
@@ -511,7 +525,6 @@ def _stop_motors():
 async def task_control_motor():
   global throttle_1_disabled, throttle_2_disabled, throttle_rearm_required
   global throttle_rearm_zero_since_ms
-  global display_motors_enable_last_seen_ms, last_display_enable_command
   release_condition_since_ms = None
 
   # Hall-effect throttle supply can spike above over-max threshold at power-on;
@@ -586,6 +599,11 @@ async def task_control_motor():
 
     if throttle_1_disabled and (throttle_2 is None or throttle_2_disabled):
       _stop_motors()
+      if throttle_2 is None:
+        raise Exception(
+          f'throttle 1 disabled due to over-max ADC value: '
+          f'throttle 1={throttle_1_raw}; throttle 2 is not configured'
+        )
       raise Exception(
         f'both throttles disabled due to over-max ADC values: '
         f'throttle 1={throttle_1_raw}, throttle 2={throttle_2_raw}'
@@ -630,18 +648,14 @@ async def task_control_motor():
     # Brakes
     vars.brakes_are_active = True if brake_sensor.value else False
 
-    # Fail safe: if the display stops refreshing the enable command, drop to
-    # disabled state after the normal communication timeout.
+    # Disable the motors if display communication times out.
     if (
       vars.motors_enable_state and
       display_motors_enable_last_seen_ms is not None and
       time.ticks_diff(time.ticks_ms(), display_motors_enable_last_seen_ms) >= DISPLAY_MOTORS_ENABLE_TIMEOUT_MS
     ):
-        vars.motors_enable_state = False
-        last_display_enable_command = False
-        throttle_rearm_required = False
-        throttle_rearm_zero_since_ms = None
-        vars.display_comm_ok = False
+      vars.motors_enable_state = False
+      vars.display_comm_ok = False
 
     # Consider less then 10 negative amps of motor current for regen_brakes_are_active = True
     motor_current_x10 = rear_motor_data.motor_current_x10
@@ -835,11 +849,12 @@ async def main():
     asyncio.create_task(task_control_motor_limit_current()),
     asyncio.create_task(task_control_motor()),
     asyncio.create_task(task_display_send_data()),
-    asyncio.create_task(task_lights_send_data()),
     asyncio.create_task(task_espnow_receive_process_data()),
     asyncio.create_task(task_various()),
     asyncio.create_task(task_gc_maintenance()),
   ]
+  if lights_tx_comms is not None:
+    tasks.append(asyncio.create_task(task_lights_send_data()))
 
   print("Starting EBike/EScooter\n")
 

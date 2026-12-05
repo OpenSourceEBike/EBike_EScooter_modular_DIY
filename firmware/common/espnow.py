@@ -85,22 +85,25 @@ def espnow_init(channel: int, local_mac, debug=False, strict=False):
   return sta, esp
 
 
-def espnow_recv_all(esp, debug=False, max_packets=ESPNOW_RX_MAX_PACKETS):
-  """Read up to max_packets and return the packets seen in this pass."""
-  packets = []
+def espnow_recv_all(esp, debug=False, max_packets=ESPNOW_RX_MAX_PACKETS,
+                   out=None):
+  """Read a bounded queue slice, optionally reusing the caller's list."""
+  packets = [] if out is None else out
+  if out is not None:
+    packets.clear()
   packet_limit = _receive_packet_limit(max_packets)
   try:
     while len(packets) < packet_limit:
-      host, msg = esp.recv(0)
-      if not msg:
+      packet = esp.recv(0)
+      if not packet or not packet[1]:
         break
-      packets.append((host, msg))
+      packets.append(packet)
   except OSError:
     pass
   except Exception as ex:
     if debug:
       print("ESP-NOW recv error:", ex)
-    return []
+    packets.clear()
   return packets
 
 

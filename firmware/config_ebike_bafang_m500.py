@@ -17,7 +17,9 @@ type = {
 # ===================================================================
 # MAC ADDRESSES (all boards)
 # ===================================================================
-# TODO: fill in MACs for display, power switch, motor board, lights
+# TODO: fill in MACs for display and motor board
+mac_address_power_switch = None
+mac_address_lights = None
 
 # ===================================================================
 # MAIN BOARD CONFIGS

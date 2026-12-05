@@ -58,8 +58,6 @@ Health bits:
 - `HEALTH_MOTOR_LIGHTS_TX_OK = 1 << 0`
 - `HEALTH_MOTOR_REAR_SPEED_VALID = 1 << 4`
 - `HEALTH_MOTOR_FRONT_SPEED_VALID = 1 << 5`
-- `HEALTH_MOTOR_REAR_BATTERY_VALID = 1 << 6`
-- `HEALTH_MOTOR_FRONT_BATTERY_VALID = 1 << 7`
 
 ## Current Frame Shapes
 
@@ -139,9 +137,7 @@ MSG_STATUS src=BOARD_POWER_SWITCH dst health=0 motion_threshold motion_rate_hz m
     a valid selected speed source, rear or front.
 
 Motor-status `health` bits are bit 0 motor-to-lights TX healthy, bit 4 rear
-speed valid, bit 5 front speed valid, bit 6 rear standard battery telemetry
-valid, and bit 7 front standard battery telemetry valid. Receivers that do not
-know the newer validity bits can continue ignoring them.
+speed valid, and bit 5 front speed valid.
 
 ## Display button contract
 
@@ -155,9 +151,10 @@ The maintained power button uses the shared `thisButton` driver:
 - The Display always starts in `Ready` with the motor disabled. A long press
   is required to leave it: with brakes active at confirmed zero speed it opens
   manual `CHARGING`; otherwise it enables the motor and opens `MAIN`.
-- From `MAIN`, long press
-  requests power-off only after fresh wheel telemetry confirms zero speed.
-  Applying the brakes while moving is not a shutdown condition.
+- From `MAIN`, long press with brakes active opens manual `CHARGING` only
+  after fresh wheel telemetry confirms zero speed. Without brakes, it
+  requests power-off at confirmed zero speed. Braking while moving triggers
+  neither transition.
 
 The lights input is a maintained switch, not a momentary click. Its stable
 state is combined with the automatic schedule according to

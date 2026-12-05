@@ -163,7 +163,7 @@ diagnostics.
 
 **Recommended action:** record a bounded error count and last error, expose
 display health, and define a safe response to repeated failures. Avoid
-unbounded logging in the 100 ms UI task.
+unbounded logging in the 50 ms UI task.
 
 ### RTC-02 — Wi-Fi time response is not tied to its request
 
@@ -208,8 +208,10 @@ paths before replacing the manifest; test the interrupted-update case.
 
 - Reviewed active scooter code paths on all four boards, shared communications,
   BMS charging detection, configuration loading, and the incremental updater.
-- The current host suite passed 37 tests; `bash -n scripts/update_firmware.sh`
-  passed. These checks do not reproduce the newly documented failure cases.
+- The current host suite passed 42 tests, including buffered ASCII parsing,
+  LCD page-diff behavior, and manual `MAIN` charging entry. Earlier updater
+  review included a successful `bash -n scripts/update_firmware.sh` check.
+  These host checks do not establish 50 ms timing on the target Display.
 - A focused host replay confirmed both UI-02 transitions, including motor
   enable after a single acknowledgement press; it did not exercise hardware.
 - No target-hardware CAN/BLE/radio timing, relay-fault injection, flash-failure,

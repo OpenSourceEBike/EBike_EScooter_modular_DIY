@@ -18,8 +18,6 @@ class Vars:
     self.front_speed_telemetry_valid = False
     self.wheel_speed_telemetry_valid = False
     self.wheel_speed_fallback_active = False
-    self.rear_battery_telemetry_valid = False
-    self.front_battery_telemetry_valid = False
     self.battery_soc_x1000 = -1 # -1 means value is invalid
     self.bms_battery_voltage_x100 = None
     self.bms_battery_current_x100 = None

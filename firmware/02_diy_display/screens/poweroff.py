@@ -1,6 +1,7 @@
 from .base import BaseScreen
 from widgets.widget_text_box import WidgetTextBox
 from fonts import robotobold12 as font_small, robotobold18 as font
+import common.config_runtime as cfg
 
 class PowerOffScreen(BaseScreen):
   NAME = "PowerOff"
@@ -15,7 +16,7 @@ class PowerOffScreen(BaseScreen):
       align_inside="center"
     )
     self._title.set_box(x1=0, y1=23, x2=self.fb.width - 1, y2=40)
-    self._title.update('Powering off')
+    self._title.update('Powering off' if cfg.mac_address_power_switch is not None else 'Standby')
     self._warning_widget = WidgetTextBox(
       self.fb, self.fb.width, self.fb.width,
       font=font_small,
@@ -29,5 +30,9 @@ class PowerOffScreen(BaseScreen):
 
   def render(self, vars):
     comms_paused = bool(getattr(vars, "comms_paused", False))
-    warning = 'p TX!' if not comms_paused and not vars.power_switch_board_comm_ok else ''
+    show_warning = (
+      cfg.mac_address_power_switch is not None and
+      not comms_paused and not vars.power_switch_board_comm_ok
+    )
+    warning = 'p TX!' if show_warning else ''
     self._warning_widget.update(warning)

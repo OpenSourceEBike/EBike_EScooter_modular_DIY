@@ -40,6 +40,11 @@ def _deassert_relay_outputs():
   if failed:
     raise RuntimeError("Failed to deassert one or more relay outputs")
 
+if cfg.mac_address_power_switch is None:
+  for p in SWITCH_PINS_NUMBERS:
+    Pin(p, Pin.OUT, value=0)
+  raise ValueError("Power-switch board requires mac_address_power_switch in the config")
+
 try:
   for p in SWITCH_PINS_NUMBERS:
     switch_pins.append(Pin(p, Pin.OUT, value=1))

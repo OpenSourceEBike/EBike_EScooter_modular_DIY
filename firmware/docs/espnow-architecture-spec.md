@@ -143,13 +143,11 @@ Status `flags` bit 2 carries `throttle_rearm_required`.
 `battery_is_charging` is display-local state derived from the optional BLE BMS
 and is not transported in motor status.
 
-Motor-status health bits report link and per-source telemetry validity:
+Motor-status health bits report link and per-source speed validity:
 
 - bit 0: motor-to-lights transmission is healthy;
 - bit 4: rear speed is fresh;
-- bit 5: front speed is fresh;
-- bit 6: rear Status-4/5 battery voltage/current is fresh;
-- bit 7: front Status-4/5 battery voltage/current is fresh.
+- bit 5: front speed is fresh.
 
 The status speed uses fresh rear ERPM first and fresh front ERPM only as a
 Display fallback. Battery status aggregates only the fresh branches. VESC
@@ -241,8 +239,8 @@ latest command separately for each sender (display and motor board).
 
 | Sender → receiver | Information | Send period | Receiver processing / expiry |
 | --- | --- | --- | --- |
-| Display → motor board | Motor command: `motor_enable`, buttons, lights and relay-off request | 100 ms (10 Hz) | Queue drained every 250 ms; the last valid queued command is applied. If `motor_enable` is absent for 2000 ms, the motor board disables the motors. |
-| Motor board → display | System status: battery, current, SOC, rear-primary/front-fallback speed, per-source telemetry validity, temperatures, flags and lights-link health | 100 ms (10 Hz) | Processed in the display 250 ms communications loop; the latest queued status is applied. The display marks received motor status stale after 5000 ms. |
+| Display → motor board | Motor command: `motor_enable`, buttons, lights and relay-off request | 100 ms (10 Hz) | Queue drained every 50 ms; the last valid queued command is applied. If `motor_enable` is absent for 2000 ms, the motor board disables the motors. |
+| Motor board → display | System status: battery, current, SOC, rear-primary/front-fallback speed, per-source speed validity, temperatures, flags and lights-link health | 50 ms (20 Hz) | Processed every 50 ms in the display communications loop; the latest queued status is applied. The display marks received motor status stale after 5000 ms. |
 | Display → lights board | Rider-light request: low beam, tail and turn signals; excludes the brake bit | Every 250 ms (4 Hz), immediately on state change; failed sends retry with a 50 ms initial interval doubling to a 1000 ms cap | Queue drained every 25 ms; latest display command is applied. Display-owned outputs are reset after 20000 ms without a display message. Display TX health expires after 1500 ms without a successful send. |
 | Motor board → lights board | Brake-light state: `REAR_BRAKE_BIT` only | Every 250 ms (4 Hz), immediately on state change; failed sends retry with a 50 ms initial interval doubling to a 1000 ms cap | Queue drained every 25 ms; latest motor command is applied independently of the display command. Motor TX health expires after 1500 ms without a successful send; the brake output is cleared after 2000 ms without a motor heartbeat. |
 | Display → power-switch board | Relay command: `turn_off` | Every 250 ms (4 Hz), and once immediately when the state changes | Processed approximately every 20 ms. The display considers its last successful send valid for 1500 ms. |
@@ -282,8 +280,9 @@ is combined with the automatic schedule, with manual ON override as the
 default and `auto_lights_schedule_authoritative = True` available for a
 schedule-authoritative deployment.
 
-From `MAIN`, long press powers off only when fresh wheel
-telemetry confirms zero speed; braking while moving is not sufficient.
+From `MAIN`, a long press with brakes active enters manual `CHARGING` when
+fresh wheel telemetry confirms zero speed. Without brakes, it powers off at
+confirmed zero speed. Braking while moving triggers neither transition.
 
 This avoids conflicting writes from multiple firmware modules.
 

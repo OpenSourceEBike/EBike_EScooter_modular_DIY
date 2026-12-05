@@ -205,17 +205,20 @@ class MainScreen(BaseScreen):
       else:
         self._suppress_warning("m RX!")
 
-      if vars.motor_board_rx_ok and vars.motor_board_tx_ok and not vars.motor_lights_tx_ok:
+      if (
+        cfg.mac_address_lights is not None and
+        vars.motor_board_rx_ok and vars.motor_board_tx_ok and not vars.motor_lights_tx_ok
+      ):
         self._enqueue_warning("mlTX!")
       else:
         self._suppress_warning("mlTX!")
 
-      if not vars.lights_board_comm_ok:
+      if cfg.mac_address_lights is not None and not vars.lights_board_comm_ok:
         self._enqueue_warning("l TX!")
       else:
         self._suppress_warning("l TX!")
 
-      if not vars.power_switch_board_comm_ok:
+      if cfg.mac_address_power_switch is not None and not vars.power_switch_board_comm_ok:
         self._enqueue_warning("p TX!")
       else:
         self._suppress_warning("p TX!")

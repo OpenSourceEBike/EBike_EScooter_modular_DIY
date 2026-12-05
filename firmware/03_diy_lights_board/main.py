@@ -82,11 +82,14 @@ switch_pins = [None] * number_of_pins
 for index, pin_num in enumerate(switch_pins_numbers):
   switch_pins[index] = Pin(pin_num, Pin.OUT, value=0)
 
+if my_mac_address is None:
+  raise ValueError("Lights board requires mac_address_lights in the config")
+
 ################################################################
 # ESPNow wireless communications
 
 ESPNOW_DEBUG = bool(getattr(cfg, "espnow_debug", False))
-_sta, esp = espnow_init(channel=1, local_mac=cfg.mac_address_lights, debug=ESPNOW_DEBUG)
+_sta, esp = espnow_init(channel=1, local_mac=my_mac_address, debug=ESPNOW_DEBUG)
 
 def decode_lights_message(msg):
   parts = parse_frame(msg)
