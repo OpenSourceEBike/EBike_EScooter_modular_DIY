@@ -7,6 +7,7 @@
 
 import time
 import struct
+import errno
 from can import CAN
 # Common errno values seen across ports/usermods (for resilient TX)
 _EAGAIN    = 11
@@ -52,6 +53,7 @@ class Motor(object):
       - simple TX health counters
   """
   _can = None                 # shared CAN instance (singleton)
+  _last_rx_error = None
   _tx_4 = bytearray(4)
   _tx_8 = bytearray(8)
 
@@ -76,10 +78,6 @@ class Motor(object):
         baudrate=baud,
         mode=mode
       )
-      mode_name = "NORMAL" if mode == 0 else str(mode)
-      print("CAN configured:",
-                  "rx_pin =", rx_pin, "tx_pin =", tx_pin,
-                  "baudrate =", baud, "mode =", mode_name)
 
   # ------------------ INTERNAL: TX (never raise) ------------------
 
@@ -126,11 +124,14 @@ class Motor(object):
       return None
     try:
       # Non-blocking in this driver: returns None if no frame available
-      return can.recv()
-    except OSError:
-      # Includes ETIMEDOUT when no frame within internal wait window
-      return None
-    except Exception:
+      frame = can.recv()
+      Motor._last_rx_error = None
+      return frame
+    except Exception as e:
+      # An empty receive queue raises ETIMEDOUT in the TWAI driver.
+      if isinstance(e, OSError) and e.args and e.args[0] == errno.ETIMEDOUT:
+        return None
+      Motor._last_rx_error = repr(e)
       return None
 
   # ------------------ PUBLIC: RX drain & VESC decode ------------------
