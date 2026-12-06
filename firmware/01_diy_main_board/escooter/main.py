@@ -43,7 +43,7 @@ LIGHTS_RETRY_MS = 50
 LIGHTS_RETRY_MAX_MS = 1000
 THROTTLE_REARM_ZERO_HOLD_MS = 100
 CAN_TELEMETRY_TIMEOUT_MS = 2000
-CAN_SOC_TIMEOUT_MS = 5000
+CAN_SOC_TIMEOUT_MS = 10000
 try:
   import neopixel
   import machine
@@ -137,24 +137,23 @@ def _battery_status_is_fresh(now, motor_data):
 def _operational_battery_status(now, rear_data, front_data=None):
   """Return aggregate display telemetry plus per-VESC freshness.
 
-  This is only the operational Display view, where one healthy branch is
-  preferable to publishing a false whole-system zero.
+  Voltage comes only from rear Status 5. Each input current uses its own
+  Status 4 freshness, independently of voltage availability.
   """
   rear_fresh = _battery_status_is_fresh(now, rear_data)
   front_fresh = bool(
     front_data is not None and _battery_status_is_fresh(now, front_data))
 
-  front_voltage_x10 = int(front_data.battery_voltage_x10) \
-    if front_data is not None else 0
   front_current_x10 = int(front_data.battery_current_x10) \
     if front_data is not None else 0
   voltage_x10, total_current_x10 = aggregate_battery_status(
     int(rear_data.battery_voltage_x10),
+    _can_timestamp_is_fresh(now, rear_data.status_5_last_update_ms),
     int(rear_data.battery_current_x10),
-    rear_fresh,
-    front_voltage_x10,
+    _can_timestamp_is_fresh(now, rear_data.status_4_last_update_ms),
     front_current_x10,
-    front_fresh,
+    bool(front_data is not None and _can_timestamp_is_fresh(
+      now, front_data.status_4_last_update_ms)),
   )
 
   return (voltage_x10, total_current_x10)
