@@ -47,18 +47,15 @@ if vehicle_type not in (cfg.TYPE_EBIKE, cfg.TYPE_ESCOOTER):
 ################################################################
 # IO PINS
 #
-# NOTE: On the ESP32-C3 the usable pins are typically within 0..21,
-# so adjust these according to your hardware setup.
-#
 # Bit assignments in the unified 8-bit output mask:
 #   bit0 -> front low beam   (GPIO0)
 #   bit1 -> front high beam  (GPIO1)
-#   bit2 -> front turn left  (GPIO2)
+#   bit2 -> front turn left  (GPIO4)
 #   bit3 -> front turn right (GPIO3)
-#   bit4 -> rear tail light  (GPIO21)
-#   bit5 -> rear brake light (GPIO20)
+#   bit4 -> rear tail light  (GPIO5)
+#   bit5 -> rear brake light (GPIO6)
 #   bit6 -> rear turn left   (GPIO10)
-#   bit7 -> rear turn right  (GPIO9)
+#   bit7 -> rear turn right  (GPIO7)
 #
 # Incoming ESP-NOW messages are expected as:
 #   MSG_COMMAND, src, dst, mask, state
@@ -66,9 +63,8 @@ if vehicle_type not in (cfg.TYPE_EBIKE, cfg.TYPE_ESCOOTER):
 # mask/state are full 8-bit values for the unified board.
 ################################################################
 
-# GPIO mapping per schematic:
-#   low, high, front left, front right, tail, brake, rear left, rear right
-PIN_NUMBERS = (0, 1, 2, 3, 21, 20, 10, 9)
+# GPIO mapping per schematic, in bit order:
+PIN_NUMBERS = (0, 1, 4, 3, 5, 6, 10, 7)
 
 # Bit positions for the unified 8-bit mask.
 DISPLAY_MASK = IO_BITS_MASK & ~REAR_BRAKE_BIT
