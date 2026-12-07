@@ -642,8 +642,9 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_FET:BSP129"
+		(symbol "Transistor_FET:Q_NMOS_GSD"
 			(pin_names
+				(offset 0)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -658,7 +659,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "BSP129"
+			(property "Value" "Q_NMOS_GSD"
 				(at 5.08 0 0)
 				(effects
 					(font
@@ -667,28 +668,16 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
-				(at 5.08 -1.905 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
-				(at 0 0 0)
+			(property "Footprint" ""
+				(at 5.08 2.54 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 					(hide yes)
 				)
 			)
-			(property "Description" "0.35A Id, 240V Vds, N-Channel MOSFET, SOT-223"
+			(property "Datasheet" "~"
 				(at 0 0 0)
 				(effects
 					(font
@@ -697,7 +686,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_keywords" "N-Channel MOSFET"
+			(property "Description" "N-MOSFET transistor, gate/source/drain"
 				(at 0 0 0)
 				(effects
 					(font
@@ -706,7 +695,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_fp_filters" "SOT?223*"
+			(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
 				(at 0 0 0)
 				(effects
 					(font
@@ -715,7 +704,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "BSP129_0_1"
+			(symbol "Q_NMOS_GSD_0_1"
 				(polyline
 					(pts
 						(xy 0.254 1.905) (xy 0.254 -1.905)
@@ -859,7 +848,7 @@
 				)
 				(polyline
 					(pts
-						(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
+						(xy 2.921 0.381) (xy 3.683 0.381)
 					)
 					(stroke
 						(width 0)
@@ -882,10 +871,10 @@
 					)
 				)
 			)
-			(symbol "BSP129_1_1"
+			(symbol "Q_NMOS_GSD_1_1"
 				(pin input line
 					(at -5.08 0 0)
-					(length 5.08)
+					(length 2.54)
 					(name "G"
 						(effects
 							(font
@@ -911,7 +900,7 @@
 							)
 						)
 					)
-					(number "2"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -929,7 +918,7 @@
 							)
 						)
 					)
-					(number "3"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -940,8 +929,9 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_FET:IRF9540N"
+		(symbol "Transistor_FET:Q_PMOS_GDS"
 			(pin_names
+				(offset 0)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -956,7 +946,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "IRF9540N"
+			(property "Value" "Q_PMOS_GDS"
 				(at 5.08 0 0)
 				(effects
 					(font
@@ -965,28 +955,16 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
-				(at 5.08 -1.905 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
-				(at 0 0 0)
+			(property "Footprint" ""
+				(at 5.08 2.54 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 					(hide yes)
 				)
 			)
-			(property "Description" "-23A Id, -100V Vds, 117mOhm Rds, P-Channel HEXFET Power MOSFET, TO-220"
+			(property "Datasheet" "~"
 				(at 0 0 0)
 				(effects
 					(font
@@ -995,7 +973,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_keywords" "P-Channel MOSFET HEXFET"
+			(property "Description" "P-MOSFET transistor, gate/drain/source"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1004,7 +982,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_fp_filters" "TO?220*"
+			(property "ki_keywords" "transistor PMOS P-MOS P-MOSFET"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1013,7 +991,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "IRF9540N_0_1"
+			(symbol "Q_PMOS_GDS_0_1"
 				(polyline
 					(pts
 						(xy 0.254 1.905) (xy 0.254 -1.905)
@@ -1157,7 +1135,7 @@
 				)
 				(polyline
 					(pts
-						(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
+						(xy 2.921 -0.381) (xy 3.683 -0.381)
 					)
 					(stroke
 						(width 0)
@@ -1180,7 +1158,7 @@
 					)
 				)
 			)
-			(symbol "IRF9540N_1_1"
+			(symbol "Q_PMOS_GDS_1_1"
 				(pin input line
 					(at -5.08 0 0)
 					(length 2.54)
@@ -1679,19 +1657,19 @@
 		(uuid "5c5630c0-c8f4-4834-902e-aa000f37e6f2")
 	)
 	(no_connect
-		(at 137.16 107.95)
+		(at 137.16 95.25)
 		(uuid "627f7ca3-b4bc-4e74-98a7-f3e7548fec55")
 	)
 	(no_connect
-		(at 137.16 113.03)
+		(at 137.16 123.19)
 		(uuid "90161d09-b68d-4527-8472-80679aded4f3")
 	)
 	(no_connect
-		(at 137.16 110.49)
+		(at 137.16 125.73)
 		(uuid "908c43a0-e62e-4fe5-9228-3bfb12258296")
 	)
 	(no_connect
-		(at 137.16 115.57)
+		(at 137.16 120.65)
 		(uuid "a395ab51-3d90-47f7-ad6f-2561c1358884")
 	)
 	(no_connect
@@ -1794,7 +1772,7 @@
 	)
 	(wire
 		(pts
-			(xy 151.13 123.19) (xy 137.16 123.19)
+			(xy 151.13 113.03) (xy 137.16 113.03)
 		)
 		(stroke
 			(width 0)
@@ -1971,7 +1949,7 @@
 	)
 	(wire
 		(pts
-			(xy 151.13 125.73) (xy 137.16 125.73)
+			(xy 151.13 110.49) (xy 137.16 110.49)
 		)
 		(stroke
 			(width 0)
@@ -2002,7 +1980,7 @@
 	)
 	(wire
 		(pts
-			(xy 151.13 95.25) (xy 137.16 95.25)
+			(xy 151.13 107.95) (xy 137.16 107.95)
 		)
 		(stroke
 			(width 0)
@@ -2824,7 +2802,7 @@
 	)
 	(wire
 		(pts
-			(xy 151.13 120.65) (xy 137.16 120.65)
+			(xy 151.13 115.57) (xy 137.16 115.57)
 		)
 		(stroke
 			(width 0)
@@ -3177,8 +3155,8 @@
 		)
 		(uuid "ffeed65d-3520-44d1-b9ca-866857cb6ffa")
 	)
-	(label "GPIO20"
-		(at 151.13 123.19 180)
+	(label "GPIO6"
+		(at 151.13 113.03 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3207,8 +3185,8 @@
 		)
 		(uuid "1e527c75-91ac-4c3d-b444-ffbfbf94bc79")
 	)
-	(label "GPIO2"
-		(at 151.13 95.25 180)
+	(label "GPIO4"
+		(at 151.13 107.95 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3277,7 +3255,7 @@
 		)
 		(uuid "420ac832-19fd-4065-af70-bbbdd168a3e0")
 	)
-	(label "GPIO21"
+	(label "GPIO5"
 		(at 269.24 69.85 0)
 		(effects
 			(font
@@ -3287,7 +3265,7 @@
 		)
 		(uuid "435280b9-2db1-47de-804f-5f8db0a11ea1")
 	)
-	(label "GPIO9"
+	(label "GPIO7"
 		(at 269.24 199.39 0)
 		(effects
 			(font
@@ -3337,8 +3315,8 @@
 		)
 		(uuid "8a3012e1-4a7c-45dc-ae5d-31cf15e1b0d7")
 	)
-	(label "GPIO21"
-		(at 151.13 125.73 180)
+	(label "GPIO5"
+		(at 151.13 110.49 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3397,7 +3375,7 @@
 		)
 		(uuid "bc6b0110-ee5a-4f97-a8c6-5c46985e4fff")
 	)
-	(label "GPIO2"
+	(label "GPIO4"
 		(at 191.77 156.21 0)
 		(effects
 			(font
@@ -3407,7 +3385,7 @@
 		)
 		(uuid "c217ec73-d3ae-4b7c-abf4-625e5c0582c5")
 	)
-	(label "GPIO20"
+	(label "GPIO6"
 		(at 269.24 113.03 0)
 		(effects
 			(font
@@ -3457,8 +3435,8 @@
 		)
 		(uuid "e9edb1fd-a3a4-482b-b5e4-d0c16b0de187")
 	)
-	(label "GPIO9"
-		(at 151.13 120.65 180)
+	(label "GPIO7"
+		(at 151.13 115.57 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3488,7 +3466,7 @@
 		(uuid "fc1d0217-656f-46f5-8c2d-835521ecc666")
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSP129")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 289.56 113.03 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -3505,7 +3483,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "FDV301"
+		(property "Value" "FDV301N"
 			(at 295.91 116.84 90)
 			(effects
 				(font
@@ -3514,7 +3492,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 294.64 114.935 0)
 			(effects
 				(font
@@ -3525,7 +3503,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdv301n-d.pdf"
 			(at 289.56 113.03 0)
 			(effects
 				(font
@@ -3547,10 +3525,10 @@
 		(pin "1"
 			(uuid "b62852b7-a74e-4773-bbe8-917ba10039c7")
 		)
-		(pin "2"
+		(pin "3"
 			(uuid "67e638d7-0258-42b6-8195-cc1f968160cd")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "51cc42dc-1f98-4422-afa3-d7f142027ea0")
 		)
 		(instances
@@ -3628,7 +3606,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:IRF9540N")
+		(lib_id "Transistor_FET:Q_PMOS_GDS")
 		(at 214.63 143.51 270)
 		(mirror x)
 		(unit 1)
@@ -3645,7 +3623,7 @@
 				)
 			)
 		)
-		(property "Value" "BSP171"
+		(property "Value" "BSP171P"
 			(at 214.63 137.16 90)
 			(effects
 				(font
@@ -3653,7 +3631,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 212.725 138.43 0)
 			(effects
 				(font
@@ -3664,7 +3642,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp171p-ds-en.pdf"
 			(at 214.63 143.51 0)
 			(effects
 				(font
@@ -3772,7 +3750,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:IRF9540N")
+		(lib_id "Transistor_FET:Q_PMOS_GDS")
 		(at 214.63 57.15 270)
 		(mirror x)
 		(unit 1)
@@ -3789,7 +3767,7 @@
 				)
 			)
 		)
-		(property "Value" "BSP171"
+		(property "Value" "BSP171P"
 			(at 214.63 50.8 90)
 			(effects
 				(font
@@ -3797,7 +3775,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 212.725 52.07 0)
 			(effects
 				(font
@@ -3808,7 +3786,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp171p-ds-en.pdf"
 			(at 214.63 57.15 0)
 			(effects
 				(font
@@ -3913,7 +3891,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSP129")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 289.56 199.39 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -3930,7 +3908,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "FDV301"
+		(property "Value" "FDV301N"
 			(at 295.91 203.2 90)
 			(effects
 				(font
@@ -3939,7 +3917,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 294.64 201.295 0)
 			(effects
 				(font
@@ -3950,7 +3928,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdv301n-d.pdf"
 			(at 289.56 199.39 0)
 			(effects
 				(font
@@ -3972,10 +3950,10 @@
 		(pin "1"
 			(uuid "ec2b06d4-91e1-49ab-b216-f6807df8af14")
 		)
-		(pin "2"
+		(pin "3"
 			(uuid "652d17de-d541-4a78-9bd3-f220cf238ad0")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "64b8f483-e5c3-4a25-bdbd-49f08c7a33c8")
 		)
 		(instances
@@ -4055,7 +4033,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:IRF9540N")
+		(lib_id "Transistor_FET:Q_PMOS_GDS")
 		(at 292.1 57.15 270)
 		(mirror x)
 		(unit 1)
@@ -4072,7 +4050,7 @@
 				)
 			)
 		)
-		(property "Value" "BSP171"
+		(property "Value" "BSP171P"
 			(at 292.1 50.8 90)
 			(effects
 				(font
@@ -4080,7 +4058,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 290.195 52.07 0)
 			(effects
 				(font
@@ -4091,7 +4069,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp171p-ds-en.pdf"
 			(at 292.1 57.15 0)
 			(effects
 				(font
@@ -4129,7 +4107,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSP129")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 212.09 156.21 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4146,7 +4124,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "FDV301"
+		(property "Value" "FDV301N"
 			(at 218.44 160.02 90)
 			(effects
 				(font
@@ -4155,7 +4133,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 217.17 158.115 0)
 			(effects
 				(font
@@ -4166,7 +4144,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdv301n-d.pdf"
 			(at 212.09 156.21 0)
 			(effects
 				(font
@@ -4188,10 +4166,10 @@
 		(pin "1"
 			(uuid "f00a66e5-e1cc-400f-8ff6-c9c009708b64")
 		)
-		(pin "2"
+		(pin "3"
 			(uuid "96c3e416-11e9-4656-abc5-6ab3ee60ced1")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "174ddfc4-776e-4cf7-9e21-13d589d7c1a3")
 		)
 		(instances
@@ -4269,7 +4247,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:IRF9540N")
+		(lib_id "Transistor_FET:Q_PMOS_GDS")
 		(at 214.63 100.33 270)
 		(mirror x)
 		(unit 1)
@@ -4286,7 +4264,7 @@
 				)
 			)
 		)
-		(property "Value" "BSP171"
+		(property "Value" "BSP171P"
 			(at 214.63 93.98 90)
 			(effects
 				(font
@@ -4294,7 +4272,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 212.725 95.25 0)
 			(effects
 				(font
@@ -4305,7 +4283,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp171p-ds-en.pdf"
 			(at 214.63 100.33 0)
 			(effects
 				(font
@@ -4808,7 +4786,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSP129")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 289.56 69.85 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4825,7 +4803,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "FDV301"
+		(property "Value" "FDV301N"
 			(at 295.91 73.66 90)
 			(effects
 				(font
@@ -4834,7 +4812,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 294.64 71.755 0)
 			(effects
 				(font
@@ -4845,7 +4823,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdv301n-d.pdf"
 			(at 289.56 69.85 0)
 			(effects
 				(font
@@ -4867,10 +4845,10 @@
 		(pin "1"
 			(uuid "38db8cb2-3745-4a8e-ac94-89f6c6f8edf0")
 		)
-		(pin "2"
+		(pin "3"
 			(uuid "ba37ae8f-dbe8-4edf-b070-67adf8b04770")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "057d005a-120b-418f-90d1-f6ca4ae015cf")
 		)
 		(instances
@@ -5151,7 +5129,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSP129")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 212.09 113.03 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5168,7 +5146,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "FDV301"
+		(property "Value" "FDV301N"
 			(at 218.44 116.84 90)
 			(effects
 				(font
@@ -5177,7 +5155,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 217.17 114.935 0)
 			(effects
 				(font
@@ -5188,7 +5166,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdv301n-d.pdf"
 			(at 212.09 113.03 0)
 			(effects
 				(font
@@ -5210,10 +5188,10 @@
 		(pin "1"
 			(uuid "91cbf8a4-64b2-4b23-8805-dea575233299")
 		)
-		(pin "2"
+		(pin "3"
 			(uuid "b12b2663-7699-454d-ab8d-bede95e90844")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "65f01567-3a3b-4060-b694-88ffc371f7e2")
 		)
 		(instances
@@ -5226,7 +5204,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSP129")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 212.09 199.39 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -5243,7 +5221,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "FDV301"
+		(property "Value" "FDV301N"
 			(at 218.44 203.2 90)
 			(effects
 				(font
@@ -5252,7 +5230,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 217.17 201.295 0)
 			(effects
 				(font
@@ -5263,7 +5241,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdv301n-d.pdf"
 			(at 212.09 199.39 0)
 			(effects
 				(font
@@ -5285,10 +5263,10 @@
 		(pin "1"
 			(uuid "a24fc249-f4de-4d48-882f-d05837aa8511")
 		)
-		(pin "2"
+		(pin "3"
 			(uuid "3d5a1059-ee49-4660-b9cd-4cbb3e17ecf5")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "4b3e2c0f-7d20-462a-9317-89e8e75385a8")
 		)
 		(instances
@@ -5544,7 +5522,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:IRF9540N")
+		(lib_id "Transistor_FET:Q_PMOS_GDS")
 		(at 292.1 186.69 270)
 		(mirror x)
 		(unit 1)
@@ -5561,7 +5539,7 @@
 				)
 			)
 		)
-		(property "Value" "BSP171"
+		(property "Value" "BSP171P"
 			(at 292.1 180.34 90)
 			(effects
 				(font
@@ -5569,7 +5547,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 290.195 181.61 0)
 			(effects
 				(font
@@ -5580,7 +5558,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp171p-ds-en.pdf"
 			(at 292.1 186.69 0)
 			(effects
 				(font
@@ -5755,7 +5733,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:IRF9540N")
+		(lib_id "Transistor_FET:Q_PMOS_GDS")
 		(at 214.63 186.69 270)
 		(mirror x)
 		(unit 1)
@@ -5772,7 +5750,7 @@
 				)
 			)
 		)
-		(property "Value" "BSP171"
+		(property "Value" "BSP171P"
 			(at 214.63 180.34 90)
 			(effects
 				(font
@@ -5780,7 +5758,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 212.725 181.61 0)
 			(effects
 				(font
@@ -5791,7 +5769,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp171p-ds-en.pdf"
 			(at 214.63 186.69 0)
 			(effects
 				(font
@@ -5829,7 +5807,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:IRF9540N")
+		(lib_id "Transistor_FET:Q_PMOS_GDS")
 		(at 292.1 100.33 270)
 		(mirror x)
 		(unit 1)
@@ -5846,7 +5824,7 @@
 				)
 			)
 		)
-		(property "Value" "BSP171"
+		(property "Value" "BSP171P"
 			(at 292.1 93.98 90)
 			(effects
 				(font
@@ -5854,7 +5832,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 290.195 95.25 0)
 			(effects
 				(font
@@ -5865,7 +5843,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp171p-ds-en.pdf"
 			(at 292.1 100.33 0)
 			(effects
 				(font
@@ -5973,7 +5951,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:IRF9540N")
+		(lib_id "Transistor_FET:Q_PMOS_GDS")
 		(at 292.1 143.51 270)
 		(mirror x)
 		(unit 1)
@@ -5990,7 +5968,7 @@
 				)
 			)
 		)
-		(property "Value" "BSP171"
+		(property "Value" "BSP171P"
 			(at 292.1 137.16 90)
 			(effects
 				(font
@@ -5998,7 +5976,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 290.195 138.43 0)
 			(effects
 				(font
@@ -6009,7 +5987,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.irf.com/product-info/datasheets/data/irf9540n.pdf"
+		(property "Datasheet" "https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsp171p-ds-en.pdf"
 			(at 292.1 143.51 0)
 			(effects
 				(font
@@ -6396,7 +6374,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSP129")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 289.56 156.21 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6413,7 +6391,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "FDV301"
+		(property "Value" "FDV301N"
 			(at 295.91 160.02 90)
 			(effects
 				(font
@@ -6422,7 +6400,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 294.64 158.115 0)
 			(effects
 				(font
@@ -6433,7 +6411,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdv301n-d.pdf"
 			(at 289.56 156.21 0)
 			(effects
 				(font
@@ -6455,10 +6433,10 @@
 		(pin "1"
 			(uuid "3f33b195-71c6-4ca3-abdf-5f5eb9845ad5")
 		)
-		(pin "2"
+		(pin "3"
 			(uuid "f0cc02a7-d7cf-445d-8e9c-f2bcc498b976")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "8b47f251-bbe4-4711-a3dc-48ae1dede3ee")
 		)
 		(instances
@@ -6815,7 +6793,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:BSP129")
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
 		(at 212.09 69.85 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6832,7 +6810,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "FDV301"
+		(property "Value" "FDV301N"
 			(at 218.44 73.66 90)
 			(effects
 				(font
@@ -6841,7 +6819,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
 			(at 217.17 71.755 0)
 			(effects
 				(font
@@ -6852,7 +6830,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BSP129-DS-v01_42-en.pdf?fileId=db3a30433c1a8752013c1fc296d2395f"
+		(property "Datasheet" "https://www.onsemi.com/pdf/datasheet/fdv301n-d.pdf"
 			(at 212.09 69.85 0)
 			(effects
 				(font
@@ -6874,10 +6852,10 @@
 		(pin "1"
 			(uuid "2b6630b9-c184-4927-a772-8479d7759743")
 		)
-		(pin "2"
+		(pin "3"
 			(uuid "e38628cc-6d6f-43b0-8679-65c2f8562a7c")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "b8f68f55-0db6-4c91-a48b-bec82ed06332")
 		)
 		(instances
